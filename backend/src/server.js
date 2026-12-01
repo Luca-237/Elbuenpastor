@@ -1,4 +1,7 @@
 require('dotenv').config();
+// Credenciales de prueba versionadas: solo completan lo que el .env no define
+// (los valores del .env siempre tienen prioridad). Ver backend/credenciales-test.env
+require('dotenv').config({ path: require('path').join(__dirname, '..', 'credenciales-test.env'), override: false, quiet: true });
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/database');
@@ -12,8 +15,33 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middlewares
-app.use(cors());
-app.use(express.json({ limit: '15mb' }));
+// CORS: solo los orígenes permitidos (CORS_ORIGIN en el .env, separados por coma)
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:5188')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Sin origin = llamadas servidor a servidor (Meta, curl): se permiten
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+  })
+);
+
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+// Se guarda el body crudo para poder validar la firma del webhook de WhatsApp
+app.use(
+  express.json({
+    limit: '15mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // Conectar Base de Datos MongoDB

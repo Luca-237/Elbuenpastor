@@ -10,6 +10,7 @@ export default function SidebarCart({
   onRemoveItem,
   onClearCart,
   activityLog = [],
+  showActivity = false,
   onFinalizarPedido,
 }) {
   const [activeTab, setActiveTab] = useState('items'); // 'items' | 'actividad'
@@ -70,7 +71,7 @@ export default function SidebarCart({
               />
             </div>
             <div>
-              <h2 className="drawer-title">MI PEDIDO LITÚRGICO</h2>
+              <h2 className="drawer-title">MI PEDIDO</h2>
               <span className="drawer-subtitle">
                 {totalArticulos} {totalArticulos === 1 ? 'artículo seleccionado' : 'artículos seleccionados'}
               </span>
@@ -85,14 +86,15 @@ export default function SidebarCart({
           </button>
         </div>
 
-        {/* Pestañas: Ítems del Pedido vs Registro de Actividad */}
+        {/* Pestañas: solo el administrador ve el registro de actividad */}
+        {showActivity && (
         <div className="drawer-tabs">
           <button
             className={`drawer-tab-btn ${activeTab === 'items' ? 'active' : ''}`}
             onClick={() => setActiveTab('items')}
           >
             <span className="material-symbols-rounded">inventory_2</span>
-            <span>Ítems del Carrito</span>
+            <span>Productos</span>
             {totalArticulos > 0 && (
               <span className="activity-badge-num">{totalArticulos}</span>
             )}
@@ -102,25 +104,26 @@ export default function SidebarCart({
             onClick={() => setActiveTab('actividad')}
           >
             <span className="material-symbols-rounded">history</span>
-            <span>Actividad Reciente</span>
+            <span>Actividad</span>
             {activityLog.length > 0 && (
               <span className="activity-badge-num">{activityLog.length}</span>
             )}
           </button>
         </div>
+        )}
 
         {/* Cuerpo del Drawer: Pestaña de Ítems */}
-        {activeTab === 'items' && (
+        {(activeTab === 'items' || !showActivity) && (
           <div className="drawer-body">
             {cartItems.length === 0 ? (
               <div className="cart-empty-state">
                 <span className="material-symbols-rounded empty-cart-icon">spa</span>
                 <h3>Tu pedido está vacío</h3>
                 <p>
-                  Explora nuestro catálogo de velas litúrgicas, velones y cirios de altar para añadir productos a tu solicitud.
+                  Recorré el catálogo de velas litúrgicas, velones y cirios y agregá los productos que necesites.
                 </p>
                 <md-outlined-button onClick={onClose}>
-                  Continuar Viendo Catálogo
+                  Ver el catálogo
                 </md-outlined-button>
               </div>
             ) : (
@@ -201,7 +204,7 @@ export default function SidebarCart({
         )}
 
         {/* Cuerpo del Drawer: Pestaña de Registro de Actividad */}
-        {activeTab === 'actividad' && (
+        {showActivity && activeTab === 'actividad' && (
           <div className="drawer-body">
             <div className="activity-timeline">
               <span className="activity-intro-text">
@@ -274,7 +277,7 @@ export default function SidebarCart({
                 }}
               >
                 <span slot="icon" className="material-symbols-rounded">assignment_turned_in</span>
-                Formalizar Pedido / Solicitar Cotización
+                Solicitar cotización
               </md-filled-button>
 
               <button
@@ -286,7 +289,7 @@ export default function SidebarCart({
                 <svg className="wa-svg-inline" viewBox="0 0 32 32" fill="currentColor">
                   <path d="M16 2C8.28 2 2 8.28 2 16c0 2.72.78 5.27 2.14 7.43L2.5 30l6.77-1.61A13.93 13.93 0 0 0 16 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm7.9 19.8c-.33.93-1.63 1.77-2.67 1.95-.71.12-1.64.22-4.76-1.07-3.99-1.65-6.57-5.71-6.77-5.98-.2-.27-1.62-2.16-1.62-4.12 0-1.96 1.03-2.92 1.4-3.32.37-.4.81-.5 1.08-.5.27 0 .54 0 .78.02.25.01.59-.1.92.7.33.81 1.13 2.76 1.23 2.96.1.2.17.44.03.71-.14.27-.21.44-.41.68-.2.24-.43.53-.61.71-.2.2-.42.42-.18.83.24.41 1.07 1.77 2.3 2.87 1.58 1.41 2.92 1.84 3.33 2.05.41.2.65.17.89-.1.24-.27 1.02-1.18 1.29-1.59.27-.4.54-.34.91-.2.37.14 2.37 1.12 2.78 1.32.41.2.68.3.78.47.1.17.1 1.04-.23 1.97z" />
                 </svg>
-                Enviar Pedido vía WhatsApp
+                Enviar pedido por WhatsApp
               </button>
 
               <div className="footer-aux-actions">
@@ -299,7 +302,7 @@ export default function SidebarCart({
                 </button>
                 <span className="secure-badge">
                   <span className="material-symbols-rounded">lock</span>
-                  Atención Directa del Taller
+                  Atención directa del taller
                 </span>
               </div>
             </div>

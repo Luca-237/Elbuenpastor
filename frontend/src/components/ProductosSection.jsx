@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import ProductoDetalleModal from './ProductoDetalleModal';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTOS } from '../data/catalogoData';
+import { WHATSAPP_CONFIG } from '../utils/whatsappHelper';
 import './ProductosSection.css';
 
 export default function ProductosSection({
@@ -16,6 +17,9 @@ export default function ProductosSection({
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('destacados');
   const [mensajeNotificacion, setMensajeNotificacion] = useState('');
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
+  const filtrosActivos =
+    (categoriaSeleccionada !== 'todas' ? 1 : 0) + (medidaSeleccionada !== 'todas' ? 1 : 0) + (busqueda ? 1 : 0);
 
   // Estado para el modal de detalle del producto seleccionado
   const [productoParaDetalle, setProductoParaDetalle] = useState(null);
@@ -116,41 +120,42 @@ export default function ProductosSection({
 
   return (
     <div className="catalogo-page-wrapper">
-      {/* ── 1. ENCABEZADO LITÚRGICO DE PÁGINA (AZUL Y ORO) ── */}
-      <div className="page-heading-sober">
-        <div className="container">
-          <div className="heading-inner">
-            <div className="catalog-header-badge-row">
-              <div className="catalog-shepherd-emblem">
-                <img
-                  src="/logo-medallion-navy.png"
-                  alt="Sello El Buen Pastor"
-                  className="catalog-emblem-img"
-                />
-              </div>
-              <div className="sacred-heading-badge">
-                <span className="material-symbols-rounded">flare</span>
-                <span>ILUMINA TU FE CON LA LUZ DEL BUEN PASTOR</span>
-              </div>
-            </div>
-
-            <h1 className="heading-title">CATÁLOGO DE VELAS & CIRIOS</h1>
-            <p className="heading-tagline">
-              Velas Litúrgicas, Velones y Cirios de Alta Devoción
-            </p>
-
-            <nav className="breadcrumbs-nav" aria-label="Migas de pan">
-              <span className="breadcrumb-item">Inicio</span>
-              <span className="breadcrumb-sep">&gt;</span>
-              <span className="breadcrumb-item">Catálogo</span>
-              <span className="breadcrumb-sep">&gt;</span>
-              <span className="breadcrumb-active">
-                {categoriaActivaObj ? categoriaActivaObj.nombre : 'Todos los Productos'}
-              </span>
-            </nav>
+      {/* ── 1. PORTADA ── */}
+      <section className="catalog-hero" aria-labelledby="catalog-hero-title">
+        <div className="container catalog-hero-inner">
+          <span className="catalog-hero-eyebrow">
+            <span className="material-symbols-rounded" aria-hidden="true">flare</span>
+            Taller artesanal de velas
+          </span>
+          <h1 id="catalog-hero-title" className="catalog-hero-title">
+            Velas y cirios para el altar y el hogar
+          </h1>
+          <p className="catalog-hero-text">
+            Velas litúrgicas, velones y cirios elaborados a mano, en medidas estándar y con precios
+            escalonados para parroquias, santerías y revendedores.
+          </p>
+          <div className="catalog-hero-actions">
+            <a href="#catalogo" className="catalog-hero-btn is-primary">
+              <span className="material-symbols-rounded" aria-hidden="true">storefront</span>
+              Ver catálogo
+            </a>
+            <a
+              href={`https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="catalog-hero-btn is-ghost"
+            >
+              <span className="material-symbols-rounded" aria-hidden="true">chat</span>
+              Consultar por WhatsApp
+            </a>
           </div>
+          <ul className="catalog-hero-points">
+            <li><span className="material-symbols-rounded" aria-hidden="true">pan_tool</span>Hecho a mano</li>
+            <li><span className="material-symbols-rounded" aria-hidden="true">sell</span>Precios por volumen</li>
+            <li><span className="material-symbols-rounded" aria-hidden="true">local_shipping</span>Envíos a todo el país</li>
+          </ul>
         </div>
-      </div>
+      </section>
 
       {/* Notificación de interacción */}
       {mensajeNotificacion && (
@@ -163,10 +168,14 @@ export default function ProductosSection({
       )}
 
       {/* ── ESTRUCTURA CENTRAL (SIDEBAR + GRID DE PRODUCTOS) ── */}
-      <div className="container catalogo-main-container">
+      <div className="container catalogo-main-container" id="catalogo">
         <div className="catalogo-layout-grid">
           {/* ── SIDEBAR IZQUIERDA: FILTROS INTEGRADOS ── */}
-          <aside className="catalogo-sidebar" aria-label="Filtros del catálogo">
+          <aside
+            id="catalogo-filtros"
+            className={`catalogo-sidebar ${filtrosAbiertos ? 'is-open' : ''}`}
+            aria-label="Filtros del catálogo"
+          >
             {/* Buscador */}
             <div className="sidebar-widget widget-search">
               <div className="sidebar-search-box">
@@ -274,18 +283,33 @@ export default function ProductosSection({
               </p>
               <div className="callout-phone">
                 <span className="material-symbols-rounded">chat</span>
-                <span>WhatsApp: +54 9 11 4000-8800</span>
+                <a href={`https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}`} target="_blank" rel="noopener noreferrer">WhatsApp: {WHATSAPP_CONFIG.DISPLAY_PHONE}</a>
               </div>
             </div>
           </aside>
 
           {/* ── CONTENIDO PRINCIPAL: CUADRÍCULA DE PRODUCTOS ── */}
-          <main className="catalogo-content-area">
+          <section className="catalogo-content-area" aria-label="Productos">
+            {/* Categorías rápidas (solo móvil) */}
+            <div className="mobile-cat-chips" role="group" aria-label="Categorías">
+              {[{ id: 'todas', nombre: 'Todos' }, ...listaCategorias].map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`mobile-cat-chip ${categoriaSeleccionada === cat.id ? 'is-active' : ''}`}
+                  aria-pressed={categoriaSeleccionada === cat.id}
+                  onClick={() => handleSelectCategoria(cat.id)}
+                >
+                  {cat.nombre}
+                </button>
+              ))}
+            </div>
+
             {/* Toolbar superior */}
             <div className="catalogo-toolbar">
               <div className="toolbar-info-left">
                 <span className="results-count">
-                  Mostrando <strong>{productosFiltrados.length}</strong> {productosFiltrados.length === 1 ? 'producto litúrgico' : 'productos litúrgicos'}
+                  Mostrando <strong>{productosFiltrados.length}</strong> {productosFiltrados.length === 1 ? 'producto' : 'productos'}
                 </span>
                 {medidaSeleccionada !== 'todas' && (
                   <span className="active-measure-tag">
@@ -302,6 +326,17 @@ export default function ProductosSection({
               </div>
 
               <div className="toolbar-controls">
+                <button
+                  type="button"
+                  className="filters-toggle-btn"
+                  onClick={() => setFiltrosAbiertos((v) => !v)}
+                  aria-expanded={filtrosAbiertos}
+                  aria-controls="catalogo-filtros"
+                >
+                  <span className="material-symbols-rounded" aria-hidden="true">tune</span>
+                  Filtros
+                  {filtrosActivos > 0 && <span className="filters-toggle-count">{filtrosActivos}</span>}
+                </button>
                 <label htmlFor="select-orden" className="control-label">Ordenar:</label>
                 <select
                   id="select-orden"
@@ -320,9 +355,9 @@ export default function ProductosSection({
             {/* Cuadrícula de productos */}
             {productosFiltrados.length === 0 ? (
               <div className="no-products-box">
-                <span className="material-symbols-rounded empty-icon">sentiment_dissatisfied</span>
+                <span className="material-symbols-rounded empty-icon">search_off</span>
                 <h3>No hay productos con los filtros seleccionados</h3>
-                <p>Prueba seleccionando "Todas las medidas" o restableciendo los filtros de búsqueda.</p>
+                <p>Probá con otra medida o restablecé los filtros de búsqueda.</p>
                 <button
                   type="button"
                   className="reset-filters-btn"
@@ -445,7 +480,7 @@ export default function ProductosSection({
                 })}
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
 
@@ -456,8 +491,9 @@ export default function ProductosSection({
           onClose={() => setProductoParaDetalle(null)}
           onAddToCart={(itemConfigurado) => {
             if (onAddToCart) onAddToCart(itemConfigurado);
+            setProductoParaDetalle(null);
             setMensajeNotificacion(
-              `Añadido "${itemConfigurado.modelo} (${itemConfigurado.tamano})" al pedido litúrgico.`
+              `Agregaste "${itemConfigurado.modelo} (${itemConfigurado.tamano})" a tu pedido.`
             );
             setTimeout(() => setMensajeNotificacion(''), 4500);
           }}

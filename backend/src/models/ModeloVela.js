@@ -90,7 +90,8 @@ modeloVelaSchema.index({ nombre: 'text', descripcion: 'text', aromas: 'text' });
 modeloVelaSchema.index({ tipoCera: 1, activo: 1 });
 
 // Auto-generar slug desde el nombre antes de guardar
-modeloVelaSchema.pre('save', function (next) {
+// Mongoose 9: los hooks ya no reciben `next`.
+modeloVelaSchema.pre('save', function () {
   if (this.isModified('nombre')) {
     this.slug = this.nombre
       .toLowerCase()
@@ -99,7 +100,6 @@ modeloVelaSchema.pre('save', function (next) {
       .replace(/\s+/g, '-')
       .replace(/[^a-z0-9-]/g, '');
   }
-  next();
 });
 
 module.exports = mongoose.model('ModeloVela', modeloVelaSchema);

@@ -108,9 +108,9 @@ export default function QuienesSomosSection({ onIrAProductos, onIrAContacto }) {
         <blockquote className="sacred-quote-box">
           <span className="quote-mark">“</span>
           <p className="quote-phrase">
-            La llama de la vela no sólo alumbra la estancia, sino que enciende en el corazón el recuerdo de la presencia continua de Dios.
+            Yo soy la luz del mundo; el que me sigue no andará en tinieblas, sino que tendrá la luz de la vida.
           </p>
-          <cite className="quote-author">— Tradición Contemplativa de San Juan de la Cruz</cite>
+          <cite className="quote-author">— Juan 8, 12</cite>
         </blockquote>
       </div>
     </section>

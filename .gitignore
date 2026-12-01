@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Secretos: nunca subir el .env (usar .env.example como plantilla)
+.env
+.env.*
+!.env.example
+
+# Salidas generadas
+dist/
+backend/test-results/
+*.log
+
+# Editor / sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+.claude/

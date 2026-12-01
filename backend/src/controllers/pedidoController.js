@@ -14,7 +14,9 @@ const getPedidos = async (req, res) => {
     }
 
     if (busqueda && busqueda.trim()) {
-      const regex = new RegExp(busqueda.trim(), 'i');
+      // Escapar caracteres especiales: evita errores y búsquedas lentas (ReDoS)
+      const texto = busqueda.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(texto, 'i');
       filter.$or = [
         { numeroPedido: regex },
         { clienteNombre: regex },

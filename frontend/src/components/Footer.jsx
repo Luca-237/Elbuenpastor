@@ -1,9 +1,10 @@
 import React from 'react';
+import { WHATSAPP_CONFIG } from '../utils/whatsappHelper';
 import './Footer.css';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-export default function Footer({ onNavigate }) {
+export default function Footer({ onNavigate, onAdminAccess }) {
   return (
     <footer className="site-footer">
       {/* ── Cinta de Compromiso Litúrgico (Inspirada en el Folleto Oficial) ── */}
@@ -21,7 +22,7 @@ export default function Footer({ onNavigate }) {
             <span className="material-symbols-rounded pillar-icon">share</span>
             <div className="pillar-text">
               <span className="pillar-title">Comunidad Litúrgica</span>
-              <span className="pillar-sub">Síguenos: @velasbuenpastor</span>
+              <a className="pillar-sub" href={`https://instagram.com/${WHATSAPP_CONFIG.INSTAGRAM}`} target="_blank" rel="noopener noreferrer">Seguinos: @{WHATSAPP_CONFIG.INSTAGRAM}</a>
             </div>
           </div>
           <div className="pillar-divider"></div>
@@ -29,7 +30,7 @@ export default function Footer({ onNavigate }) {
             <span className="material-symbols-rounded pillar-icon">support_agent</span>
             <div className="pillar-text">
               <span className="pillar-title">Pedidos & Parroquias</span>
-              <span className="pillar-sub">+54 9 11 4000-8800</span>
+              <a className="pillar-sub" href={`https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}`} target="_blank" rel="noopener noreferrer">{WHATSAPP_CONFIG.DISPLAY_PHONE}</a>
             </div>
           </div>
         </div>
@@ -74,25 +75,25 @@ export default function Footer({ onNavigate }) {
               <li>
                 <button onClick={() => onNavigate('productos')}>
                   <span className="material-symbols-rounded">chevron_right</span>
-                  Catálogo de Productos
+                  Catálogo de productos
                 </button>
               </li>
               <li>
                 <button onClick={() => onNavigate('quienes-somos')}>
                   <span className="material-symbols-rounded">chevron_right</span>
-                  Quiénes Somos & Vocación
+                  Quiénes somos
                 </button>
               </li>
               <li>
                 <button onClick={() => onNavigate('contacto')}>
                   <span className="material-symbols-rounded">chevron_right</span>
-                  Contacto & Presupuestos
+                  Contacto y presupuestos
                 </button>
               </li>
               <li>
                 <button onClick={() => onNavigate('historial')}>
                   <span className="material-symbols-rounded">chevron_right</span>
-                  Historial & Seguimiento
+                  Seguimiento de pedidos
                 </button>
               </li>
             </ul>
@@ -104,22 +105,22 @@ export default function Footer({ onNavigate }) {
             <div className="footer-contact-item">
               <span className="material-symbols-rounded">call</span>
               <div>
-                <strong>WhatsApp Litúrgico:</strong>
-                <span>+54 9 11 4000-8800</span>
+                <strong>WhatsApp:</strong>
+                <a href={`https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}`} target="_blank" rel="noopener noreferrer">{WHATSAPP_CONFIG.DISPLAY_PHONE}</a>
               </div>
             </div>
             <div className="footer-contact-item">
               <span className="material-symbols-rounded">mail</span>
               <div>
-                <strong>Correo Oficial:</strong>
-                <span>taller@elbuenpastor.com.ar</span>
+                <strong>Correo:</strong>
+                <a href={`mailto:${WHATSAPP_CONFIG.EMAIL}`}>{WHATSAPP_CONFIG.EMAIL}</a>
               </div>
             </div>
             <div className="footer-contact-item">
               <span className="material-symbols-rounded">local_shipping</span>
               <div>
                 <strong>Despachos:</strong>
-                <span>A todas las diócesis y parroquias del país</span>
+                <span>A parroquias, comercios y hogares de todo el país</span>
               </div>
             </div>
           </div>
@@ -128,14 +129,14 @@ export default function Footer({ onNavigate }) {
         {/* Barra Inferior */}
         <div className="footer-bottom-bar">
           <p className="copyright-text">
-            © {CURRENT_YEAR} El Buen Pastor — Todos los derechos reservados. Diseñado con serenidad y Google Material Web.
+            © {CURRENT_YEAR} Velas Buen Pastor. Todos los derechos reservados.
           </p>
           <div className="footer-peace-blessing">
             <em>«Paz a todos los que están en Cristo»</em>
             <button 
               className="footer-admin-lock-btn" 
-              onClick={() => onNavigate('admin')}
-              title="Acceso Restringido Taller / Superusuario"
+              onClick={onAdminAccess}
+              title="Acceso del taller"
               aria-label="Acceso Administrador"
             >
               <span className="material-symbols-rounded">lock</span>

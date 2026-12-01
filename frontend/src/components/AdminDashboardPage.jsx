@@ -1,108 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { formatMedidaDimension } from '../data/catalogoData';
 import AdminPedidosTab from './AdminPedidosTab';
+import { apiFetch, loginAdmin, hasAdminSession } from '../utils/api';
 import './AdminDashboardPage.css';
-
-// PIN de acceso por defecto para el superusuario
-const SUPERUSER_PIN_DEFAULT = '2026';
-
-const INITIAL_ADMIN_PEDIDOS = [
-  {
-    id: 'ord-01',
-    numeroPedido: 'PED-20261024-0012',
-    createdAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-    clienteNombre: 'Parroquia Nuestra Señora de la Merced',
-    clienteTelefono: '5491140008800',
-    clienteEmail: 'contacto@lamerced.org.ar',
-    estado: 'recibido',
-    metodoPago: 'Transferencia Bancaria',
-    tipoEntrega: 'envio_domicilio',
-    direccionEntrega: {
-      calle: 'Av. Rivadavia',
-      numero: '450',
-      ciudad: 'Córdoba Capital',
-      provincia: 'Córdoba',
-    },
-    notas: 'Requerido para la celebración solemne de confirmación parroquial.',
-    items: [
-      {
-        sku: 'CIR-PAS-TRA-001-70x85',
-        modeloNombre: 'Cirio Pascual Tradicional & Cruz Solemne',
-        tamanoNombre: 'Ø 70 mm × 85 cm',
-        cantidad: 2,
-        precioUnitario: 22500,
-        subtotal: 45000,
-      },
-      {
-        sku: 'VL-CAN-35-30',
-        modeloNombre: 'Vela Litúrgica Solemne de Altar',
-        tamanoNombre: 'Ø 35 mm × 30 cm',
-        cantidad: 24,
-        precioUnitario: 3900,
-        subtotal: 93600,
-      },
-    ],
-    total: 138600,
-  },
-  {
-    id: 'ord-02',
-    numeroPedido: 'PED-20261022-0008',
-    createdAt: new Date(Date.now() - 3600000 * 28).toISOString(),
-    clienteNombre: 'Capilla San Francisco de Asís',
-    clienteTelefono: '5493415551234',
-    clienteEmail: 'sanfrancisco.rosario@diocesis.org',
-    estado: 'en_camino',
-    metodoPago: 'Transferencia Bancaria',
-    tipoEntrega: 'envio_domicilio',
-    direccionEntrega: {
-      calle: 'Bv. Oroño',
-      numero: '1280',
-      ciudad: 'Rosario',
-      provincia: 'Santa Fe',
-    },
-    notas: 'Cera 100% virgen de abejas para sagrario.',
-    items: [
-      {
-        sku: 'VEL-SOJ-80-25',
-        modeloNombre: 'Velón Soberano de Sagrario',
-        tamanoNombre: 'Ø 80 mm × 25 cm',
-        cantidad: 6,
-        precioUnitario: 7200,
-        subtotal: 43200,
-      },
-    ],
-    total: 43200,
-  },
-  {
-    id: 'ord-03',
-    numeroPedido: 'PED-20261019-0003',
-    createdAt: new Date(Date.now() - 3600000 * 72).toISOString(),
-    clienteNombre: 'Catedral San Jerónimo',
-    clienteTelefono: '5493514223344',
-    clienteEmail: 'secretaria@catedralsanjeronimo.com',
-    estado: 'entregado',
-    metodoPago: 'Transferencia Bancaria',
-    tipoEntrega: 'retiro_local',
-    direccionEntrega: {
-      calle: 'Independencia',
-      numero: '64',
-      ciudad: 'Córdoba Capital',
-      provincia: 'Córdoba',
-    },
-    notas: 'Retirado por secretaría parroquial.',
-    items: [
-      {
-        sku: 'CIR-PAS-ABJ-100-100',
-        modeloNombre: 'Cirio Pascual Monumental Sagrado',
-        tamanoNombre: 'Ø 100 mm × 100 cm',
-        cantidad: 1,
-        precioUnitario: 39500,
-        subtotal: 39500,
-      },
-    ],
-    total: 39500,
-  },
-];
 
 export default function AdminDashboardPage({
   productos = [],
@@ -124,84 +24,62 @@ export default function AdminDashboardPage({
   onLogout: onLogoutProp,
   onLoginSuccess: onLoginSuccessProp,
 }) {
-  // Estado de autenticación
-  const [internalAuth, setInternalAuth] = useState(() => {
-    return sessionStorage.getItem('elbuenpastor_admin_auth') === 'true';
-  });
-  const isAuthenticated = isAuthenticatedProp !== undefined ? isAuthenticatedProp : internalAuth;
+  // Estado de autenticación (token firmado por el backend)
+  const isAuthenticated = isAuthenticatedProp !== undefined ? isAuthenticatedProp : hasAdminSession();
   const [pinInput, setPinInput] = useState('');
   const [authError, setAuthError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Pestaña activa: 'pedidos' | 'categories' | 'productos' | 'precios' | 'stats'
   const [activeTab, setActiveTab] = useState('pedidos');
 
   // Estado de Pedidos y Cotizaciones
-  const [pedidos, setPedidos] = useState(() => {
-    try {
-      const saved = localStorage.getItem('elbuenpastor_admin_pedidos');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {
-      console.warn('Error leyendo pedidos de localStorage:', e);
-    }
-    return INITIAL_ADMIN_PEDIDOS;
-  });
+  // Pedidos reales del backend (sin datos de ejemplo: si no hay, se muestra vacío)
+  const [pedidos, setPedidos] = useState([]);
 
-  // Cargar pedidos desde backend si está online
   const fetchPedidosFromBackend = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/pedidos');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          setPedidos(json.data);
-          localStorage.setItem('elbuenpastor_admin_pedidos', JSON.stringify(json.data));
-        }
+      const res = await apiFetch('/api/pedidos');
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success && Array.isArray(json.data)) {
+        setPedidos(json.data);
       }
     } catch {
-      // Servidor backend en reposo; se mantiene estado local
+      // Sin conexión con el servidor: la lista queda vacía
     }
   };
 
   useEffect(() => {
-    fetchPedidosFromBackend();
-  }, []);
+    if (isAuthenticated) fetchPedidosFromBackend();
+  }, [isAuthenticated]);
 
+  // Los cambios se confirman con el servidor antes de mostrarse como hechos
   const handleUpdatePedidoEstado = async (pedidoId, nuevoEstado) => {
-    fetch(`http://localhost:5000/api/pedidos/${pedidoId}/estado`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ estado: nuevoEstado }),
-    }).catch(() => null);
-
-    setPedidos((prev) => {
-      const updated = prev.map((p) => {
-        if ((p._id || p.id) === pedidoId) {
-          return { ...p, estado: nuevoEstado };
-        }
-        return p;
+    try {
+      const res = await apiFetch(`/api/pedidos/${pedidoId}/estado`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado: nuevoEstado }),
       });
-      localStorage.setItem('elbuenpastor_admin_pedidos', JSON.stringify(updated));
-      return updated;
-    });
-
-    showToast(`Estado del pedido actualizado a "${nuevoEstado}".`);
+      if (!res.ok) throw new Error('estado');
+      setPedidos((prev) =>
+        prev.map((p) => ((p._id || p.id) === pedidoId ? { ...p, estado: nuevoEstado } : p))
+      );
+      showToast(`Estado del pedido actualizado a "${nuevoEstado}".`);
+    } catch {
+      showToast('No se pudo actualizar el estado. El pedido no cambió.');
+    }
   };
 
   const handleDeletePedido = async (pedidoId) => {
-    fetch(`http://localhost:5000/api/pedidos/${pedidoId}`, {
-      method: 'DELETE',
-    }).catch(() => null);
-
-    setPedidos((prev) => {
-      const updated = prev.filter((p) => (p._id || p.id) !== pedidoId);
-      localStorage.setItem('elbuenpastor_admin_pedidos', JSON.stringify(updated));
-      return updated;
-    });
-
-    showToast('Pedido eliminado del registro.');
+    try {
+      const res = await apiFetch(`/api/pedidos/${pedidoId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('delete');
+      setPedidos((prev) => prev.filter((p) => (p._id || p.id) !== pedidoId));
+      showToast('Pedido eliminado del registro.');
+    } catch {
+      showToast('No se pudo eliminar el pedido.');
+    }
   };
 
   // Estado para búsqueda en tabla de productos
@@ -267,21 +145,25 @@ export default function AdminDashboardPage({
   });
 
   // Manejo de Login
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (pinInput === SUPERUSER_PIN_DEFAULT || pinInput === 'admin') {
-      setInternalAuth(true);
-      sessionStorage.setItem('elbuenpastor_admin_auth', 'true');
+    if (!pinInput.trim()) {
+      setAuthError('Ingresá la clave del taller.');
+      return;
+    }
+    setIsLoggingIn(true);
+    const result = await loginAdmin(pinInput);
+    setIsLoggingIn(false);
+    if (result.ok) {
+      setPinInput('');
       setAuthError('');
       if (onLoginSuccessProp) onLoginSuccessProp();
     } else {
-      setAuthError('Clave incorrecta. PIN de desarrollo: 2026');
+      setAuthError(result.message);
     }
   };
 
   const handleLogout = () => {
-    setInternalAuth(false);
-    sessionStorage.removeItem('elbuenpastor_admin_auth');
     if (onLogoutProp) onLogoutProp();
   };
 
@@ -297,12 +179,12 @@ export default function AdminDashboardPage({
       const bodyFormData = new FormData();
       bodyFormData.append('imagen', file);
 
-      const res = await fetch('http://localhost:5000/api/upload', {
+      const res = await apiFetch('/api/upload', {
         method: 'POST',
         body: bodyFormData,
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.success) {
         setFormData((prev) => ({ ...prev, imagen: json.url }));
         setUploadError('');
@@ -311,7 +193,7 @@ export default function AdminDashboardPage({
         setUploadError(json.message || 'Error al subir la imagen.');
       }
     } catch (err) {
-      setUploadError('No se pudo conectar con el servidor backend (http://localhost:5000/api/upload).');
+      setUploadError('No se pudo conectar con el servidor para subir la imagen.');
     } finally {
       setIsUploadingImage(false);
     }
@@ -327,12 +209,12 @@ export default function AdminDashboardPage({
       const bodyFormData = new FormData();
       bodyFormData.append('imagen', file);
 
-      const res = await fetch('http://localhost:5000/api/upload', {
+      const res = await apiFetch('/api/upload', {
         method: 'POST',
         body: bodyFormData,
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.success) {
         setFormData((prev) => {
           const updated = [...prev.tamanosPorNumero];
@@ -344,14 +226,8 @@ export default function AdminDashboardPage({
         showToast(json.message || 'Error al subir la imagen de la medida.');
       }
     } catch {
-      // Fallback si el backend está desconectado
-      const localUrl = URL.createObjectURL(file);
-      setFormData((prev) => {
-        const updated = [...prev.tamanosPorNumero];
-        updated[index] = { ...updated[index], imagen: localUrl };
-        return { ...prev, tamanosPorNumero: updated };
-      });
-      showToast('Imagen vinculada a la medida localmente.');
+      // Sin servidor no se guarda una URL temporal (blob:) que se rompería al recargar
+      showToast('No se pudo subir la imagen: el servidor no responde.');
     } finally {
       setUploadingSizeIndex(null);
     }
@@ -654,14 +530,14 @@ export default function AdminDashboardPage({
             <form onSubmit={handleLogin} className="login-form">
               <div className="form-group-pin">
                 <label htmlFor="pin-input" className="pin-label">
-                  Clave o PIN de Superusuario:
+                  Clave de administrador:
                 </label>
                 <div className="pin-input-wrap">
                   <span className="material-symbols-rounded lock-icon">key</span>
                   <input
                     id="pin-input"
                     type="password"
-                    placeholder="Ingresa el PIN (ej: 2026)..."
+                    placeholder="Clave del taller"
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                     className="pin-input-field"
@@ -672,15 +548,10 @@ export default function AdminDashboardPage({
 
               {authError && <div className="auth-error-msg">{authError}</div>}
 
-              <button className="login-submit-btn" type="submit">
+              <button className="login-submit-btn" type="submit" disabled={isLoggingIn}>
                 <span className="material-symbols-rounded">verified_user</span>
-                Ingresar al Panel de Control
+                {isLoggingIn ? 'Verificando...' : 'Ingresar al panel'}
               </button>
-
-              <div className="login-help-note">
-                <span className="material-symbols-rounded">info</span>
-                <span>PIN por defecto de desarrollo: <strong>2026</strong></span>
-              </div>
             </form>
           </div>
         </div>

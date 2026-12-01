@@ -61,11 +61,11 @@ export default function ContactoSection() {
           </div>
           <span className="section-eyebrow">
             <span className="material-symbols-rounded">church</span>
-            Atención a Parroquias, Diócesis & Hogares
+            Parroquias, comercios y hogares
           </span>
-          <h2 className="section-title">Comunícate con Velas Buen Pastor</h2>
+          <h2 className="section-title">Hablemos</h2>
           <p className="section-subtitle">
-            Ilumina tu fe con la luz del Buen Pastor. Escríbenos para presupuestos mayoristas, cirios pascuales y velas sagradas para templos de todo el país.
+            Escribinos para pedir presupuestos mayoristas, cirios pascuales o velas a medida. Respondemos por WhatsApp o correo.
           </p>
         </div>
       </div>
@@ -238,7 +238,7 @@ export default function ContactoSection() {
               </div>
               <div className="info-card-text">
                 <h4>Correo Institucional</h4>
-                <p className="highlight-text">taller@elbuenpastor.com.ar</p>
+                <p className="highlight-text">{WHATSAPP_CONFIG.EMAIL}</p>
                 <p className="sub-text">Para órdenes oficiales de congregaciones, colegios y capillas.</p>
               </div>
             </div>

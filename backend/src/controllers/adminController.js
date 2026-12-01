@@ -1,4 +1,10 @@
-const { Pedido, Cliente, Producto, ModeloVela } = require('../models');
+const { Pedido, Cliente } = require('../models');
+const {
+  createAdminToken,
+  safeEqual,
+  registrarIntentoFallido,
+  limpiarIntentos,
+} = require('../middleware/auth');
 
 /**
  * Autenticación de Administrador
@@ -6,26 +12,34 @@ const { Pedido, Cliente, Producto, ModeloVela } = require('../models');
  */
 const loginAdmin = async (req, res) => {
   try {
-    const { pin, password } = req.body;
-    const expectedPin = process.env.ADMIN_PIN || '2026';
-    const expectedPassword = process.env.ADMIN_PASSWORD || 'admin2026';
+    const { password } = req.body || {};
+    const expectedPassword = process.env.ADMIN_PASSWORD;
 
-    const isValid =
-      (pin && String(pin).trim() === String(expectedPin).trim()) ||
-      (password && password === expectedPassword) ||
-      pin === 'admin';
-
-    if (!isValid) {
-      return res.status(401).json({
+    // Sin contraseña configurada en el .env no se permite ningún acceso
+    if (!expectedPassword || expectedPassword.length < 8 || !process.env.JWT_SECRET) {
+      console.error('Login admin deshabilitado: faltan ADMIN_PASSWORD (mín. 8) o JWT_SECRET en el .env');
+      return res.status(503).json({
         success: false,
-        message: 'Credencial o PIN de administrador inválido.',
+        message: 'El acceso de administrador no está configurado en el servidor.',
       });
     }
+
+    const isValid = typeof password === 'string' && safeEqual(password, expectedPassword);
+
+    if (!isValid) {
+      registrarIntentoFallido(req.ip || 'desconocida');
+      return res.status(401).json({
+        success: false,
+        message: 'Clave de administrador incorrecta.',
+      });
+    }
+
+    limpiarIntentos(req.ip || 'desconocida');
 
     return res.status(200).json({
       success: true,
       message: 'Acceso de superusuario concedido.',
-      token: `admin-token-${Date.now()}`,
+      token: createAdminToken(),
       admin: {
         rol: 'superusuario',
         nombre: 'Maestro Artesano / Administrador',
@@ -36,7 +50,6 @@ const loginAdmin = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Error interno en la autenticación.',
-      error: error.message,
     });
   }
 };

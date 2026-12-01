@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const whatsappController = require('../controllers/whatsappController');
+const { requireAdmin } = require('../middleware/auth');
 
 // Verificación del Webhook por Meta
 router.get('/webhook', (req, res) => whatsappController.verifyWebhook(req, res));
@@ -9,12 +10,12 @@ router.get('/webhook', (req, res) => whatsappController.verifyWebhook(req, res))
 router.post('/webhook', (req, res) => whatsappController.handleWebhook(req, res));
 
 // Envío manual de mensaje de texto
-router.post('/send-message', (req, res) => whatsappController.sendMessage(req, res));
+router.post('/send-message', requireAdmin, (req, res) => whatsappController.sendMessage(req, res));
 
 // Notificación de estado de pedido al cliente
-router.post('/notify-order', (req, res) => whatsappController.notifyOrder(req, res));
+router.post('/notify-order', requireAdmin, (req, res) => whatsappController.notifyOrder(req, res));
 
 // Diagnóstico de configuración
-router.get('/status', (req, res) => whatsappController.getStatus(req, res));
+router.get('/status', requireAdmin, (req, res) => whatsappController.getStatus(req, res));
 
 module.exports = router;

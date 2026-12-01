@@ -1,4 +1,17 @@
+const crypto = require('crypto');
 const config = require('../config/whatsapp');
+
+/** Valida X-Hub-Signature-256 (HMAC-SHA256 del body crudo con el App Secret de Meta) */
+function firmaValida(req) {
+  if (!config.appSecret || !req.rawBody) return false;
+  const header = req.headers['x-hub-signature-256'] || '';
+  if (!header.startsWith('sha256=')) return false;
+  const esperada = Buffer.from(
+    'sha256=' + crypto.createHmac('sha256', config.appSecret).update(req.rawBody).digest('hex')
+  );
+  const recibida = Buffer.from(header);
+  return esperada.length === recibida.length && crypto.timingSafeEqual(esperada, recibida);
+}
 const whatsappService = require('../services/whatsappService');
 
 /**
@@ -36,6 +49,11 @@ class WhatsAppController {
    * Recepción de eventos y mensajes entrantes desde Meta (POST)
    */
   async handleWebhook(req, res) {
+    if (!firmaValida(req)) {
+      console.warn('[WhatsApp Webhook] Firma inválida o WHATSAPP_APP_SECRET sin configurar: evento descartado.');
+      return res.status(403).send('Firma inválida');
+    }
+
     // Es mandatorio responder 200 OK de inmediato a Meta para evitar retries o bloqueos
     res.status(200).send('EVENT_RECEIVED');
 

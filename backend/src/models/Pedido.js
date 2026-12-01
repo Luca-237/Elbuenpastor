@@ -207,14 +207,14 @@ pedidoSchema.index({ estado: 1, createdAt: -1 });   // Panel de administración
 pedidoSchema.index({ estadoPago: 1 });
 
 // ── AUTO-GENERAR NÚMERO DE PEDIDO ─────────────────────────────────────────
-pedidoSchema.pre('save', async function (next) {
+// Mongoose 9: los hooks ya no reciben `next`; basta con una función async.
+pedidoSchema.pre('save', async function () {
   if (!this.numeroPedido) {
     const hoy = new Date();
     const fecha = hoy.toISOString().slice(0, 10).replace(/-/g, '');
     const count = await mongoose.model('Pedido').countDocuments();
     this.numeroPedido = `PED-${fecha}-${String(count + 1).padStart(4, '0')}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Pedido', pedidoSchema);

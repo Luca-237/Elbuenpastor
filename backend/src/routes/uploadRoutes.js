@@ -4,8 +4,9 @@ const {
   uploadSingleImageMiddleware,
   uploadImageToCloudinary,
 } = require('../controllers/uploadController');
+const { requireAdmin } = require('../middleware/auth');
 
-// POST /api/upload - Subir imagen a Cloudinary
-router.post('/', uploadSingleImageMiddleware, uploadImageToCloudinary);
+// POST /api/upload - Subir imagen a Cloudinary (solo administrador)
+router.post('/', requireAdmin, uploadSingleImageMiddleware, uploadImageToCloudinary);
 
 module.exports = router;

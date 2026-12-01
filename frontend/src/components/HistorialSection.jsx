@@ -111,12 +111,14 @@ const PASOS_ESTADO = [
 
 export default function HistorialSection() {
   const [busqueda, setBusqueda] = useState('');
-  const [pedidoSeleccionado, setPedidoSeleccionado] = useState(PEDIDOS_DEMO[0]);
 
-  const pedidosFiltrados = PEDIDOS_DEMO.filter((p) =>
-    p.numeroPedido.toLowerCase().includes(busqueda.toLowerCase()) ||
-    p.clienteNombre.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  // Privacidad: un pedido solo se muestra si se ingresa su número completo.
+  // Nunca se listan pedidos de otros clientes ni se busca por nombre.
+  const termino = busqueda.trim().toUpperCase();
+  const pedidosFiltrados = termino
+    ? PEDIDOS_DEMO.filter((p) => p.numeroPedido.toUpperCase() === termino)
+    : [];
+  const pedidoSeleccionado = pedidosFiltrados[0] || null;
 
   const normalizarEstado = (estado) => {
     if (['en_camino', 'enviado', 'listo', 'en_preparacion'].includes(estado)) return 'en_camino';
@@ -140,11 +142,11 @@ export default function HistorialSection() {
         <div className="container">
           <span className="section-eyebrow">
             <span className="material-symbols-rounded">description</span>
-            Transparencia & Trazabilidad
+            Seguimiento
           </span>
-          <h2 className="section-title">Historial & Seguimiento de Pedidos</h2>
+          <h2 className="section-title">Seguí tu pedido</h2>
           <p className="section-subtitle">
-            Consulta el estado de preparación litúrgica y despacho de tus cirios y ceras. Puedes buscar por número de pedido (ej. PED-20240924-0012) o por nombre.
+            Ingresá el número de pedido que te enviamos por WhatsApp o correo (por ejemplo, PED-20240924-0012) para ver en qué etapa está.
           </p>
 
           {/* Barra de Búsqueda Serena */}
@@ -152,13 +154,15 @@ export default function HistorialSection() {
             <span className="material-symbols-rounded search-icon">search</span>
             <input
               type="text"
-              placeholder="Buscar por N° pedido o cliente..."
+              placeholder="Número de pedido"
+              aria-label="Número de pedido"
+              autoComplete="off"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               className="search-input"
             />
             {busqueda && (
-              <button className="clear-btn" onClick={() => setBusqueda('')}>
+              <button className="clear-btn" onClick={() => setBusqueda('')} aria-label="Borrar búsqueda">
                 <span className="material-symbols-rounded">close</span>
               </button>
             )}
@@ -171,13 +175,17 @@ export default function HistorialSection() {
           {/* Lista de Pedidos a la Izquierda */}
           <div className="pedidos-list">
             <div className="list-header">
-              <span className="list-title">Órdenes Registradas ({pedidosFiltrados.length})</span>
+              <span className="list-title">Resultado</span>
             </div>
 
             {pedidosFiltrados.length === 0 ? (
               <div className="empty-pedidos">
                 <span className="material-symbols-rounded">search_off</span>
-                <p>No se encontraron pedidos que coincidan con la búsqueda.</p>
+                <p>
+                  {termino
+                    ? 'No encontramos un pedido con ese número. Revisá que esté completo, con guiones incluidos.'
+                    : 'Todavía no buscaste ningún pedido.'}
+                </p>
               </div>
             ) : (
               pedidosFiltrados.map((item) => {
@@ -186,7 +194,6 @@ export default function HistorialSection() {
                   <div
                     key={item.id}
                     className={`pedido-summary-card ${isSelected ? 'active' : ''}`}
-                    onClick={() => setPedidoSeleccionado(item)}
                   >
                     <div className="summary-top">
                       <span className="summary-number">{item.numeroPedido}</span>

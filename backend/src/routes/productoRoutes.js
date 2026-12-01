@@ -5,9 +5,10 @@ const {
   updateProducto,
   bulkUpdatePrices,
 } = require('../controllers/productoController');
+const { requireAdmin } = require('../middleware/auth');
 
 router.get('/', getProductos);
-router.put('/:id', updateProducto);
-router.patch('/precios-masivos', bulkUpdatePrices);
+router.put('/:id', requireAdmin, updateProducto);
+router.patch('/precios-masivos', requireAdmin, bulkUpdatePrices);
 
 module.exports = router;

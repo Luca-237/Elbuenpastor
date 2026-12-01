@@ -8,117 +8,6 @@
   min-height: 100vh;
 }
 
-/* ── 1. ENCABEZADO LITÚRGICO DE PÁGINA (AZUL NOCHE Y ORO) ── */
-.page-heading-sober {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FAF6EE 100%);
-  border-bottom: 2px solid #C5A059;
-  padding: 26px 0 20px 0;
-  text-align: center;
-  position: relative;
-}
-
-.heading-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.catalog-header-badge-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 4px;
-}
-
-.catalog-shepherd-emblem {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid #C5A059;
-  box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
-  background: #0C2340;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.catalog-emblem-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.sacred-heading-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #0C2340;
-  border: 1px solid #C5A059;
-  color: #F8E6BE;
-  padding: 5px 16px;
-  border-radius: 20px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  box-shadow: 0 2px 8px rgba(12, 35, 64, 0.15);
-}
-
-.sacred-heading-badge .material-symbols-rounded {
-  font-size: 15px;
-  color: #D4AF37;
-}
-
-.heading-title {
-  font-family: var(--font-serif);
-  font-size: 2.2rem;
-  letter-spacing: 0.14em;
-  color: #0C2340;
-  font-weight: 700;
-  text-transform: uppercase;
-  text-shadow: 0 1px 2px rgba(12, 35, 64, 0.08);
-}
-
-.heading-tagline {
-  font-size: 0.95rem;
-  color: #8E6523;
-  max-width: 620px;
-  line-height: 1.5;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.breadcrumbs-nav {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  font-size: 0.82rem;
-  color: #8C8477;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-top: 6px;
-}
-
-.breadcrumb-item {
-  color: #7A7266;
-}
-
-.breadcrumb-sep {
-  color: #C4BCB0;
-  font-size: 0.75rem;
-}
-
-.breadcrumb-active {
-  color: #946A25;
-  font-weight: 700;
-}
-
 /* Banner de Notificación Serena */
 .peace-banner-notif {
   margin-top: 20px;
@@ -775,11 +664,303 @@
 }
 
 @media (max-width: 640px) {
-  .heading-title {
-    font-size: 1.5rem;
-  }
-
   .sober-products-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PORTADA DEL CATÁLOGO
+   ========================================================================== */
+.catalog-hero {
+  position: relative;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(7, 21, 36, 0.94) 0%, rgba(7, 21, 36, 0.78) 45%, rgba(7, 21, 36, 0.35) 100%),
+    url('/hero-candles.jpg') center 40% / cover no-repeat;
+  border-bottom: 2px solid var(--color-gold-primary);
+}
+
+.catalog-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 64px;
+  padding-bottom: 64px;
+  max-width: 1560px;
+}
+
+.catalog-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.catalog-hero-eyebrow .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.catalog-hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: #fff;
+  max-width: 640px;
+  text-wrap: balance;
+}
+
+.catalog-hero-text {
+  max-width: 560px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.catalog-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.catalog-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+.catalog-hero-btn.is-primary {
+  background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold-primary));
+  color: var(--color-navy-deep);
+  box-shadow: 0 6px 18px rgba(197, 160, 89, 0.35);
+}
+
+.catalog-hero-btn.is-primary:hover {
+  transform: translateY(-2px);
+}
+
+.catalog-hero-btn.is-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+
+.catalog-hero-btn.is-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.catalog-hero-points {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 12px;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.catalog-hero-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalog-hero-points .material-symbols-rounded {
+  font-size: 18px;
+  color: var(--color-gold-primary);
+}
+
+#catalogo {
+  scroll-margin-top: calc(var(--header-height) + 8px);
+}
+
+/* Sidebar fija mientras se recorre la grilla (desktop) */
+@media (min-width: 993px) {
+  .catalogo-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    max-height: calc(100vh - var(--header-height) - 40px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Controles de filtros en móvil */
+.filters-toggle-btn,
+.mobile-cat-chips {
+  display: none;
+}
+
+.filters-toggle-btn {
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-warm-border);
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-navy-deep);
+  cursor: pointer;
+}
+
+.filters-toggle-count {
+  min-width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-navy-deep);
+  color: var(--color-gold-light);
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-cat-chip {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-warm-border);
+  background: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mobile-cat-chip.is-active {
+  background: var(--color-navy-deep);
+  border-color: var(--color-navy-deep);
+  color: var(--color-gold-light);
+}
+
+@media (max-width: 992px) {
+  .catalogo-sidebar {
+    display: none !important;
+  }
+
+  .catalogo-sidebar.is-open {
+    display: flex !important;
+  }
+
+  .catalogo-sidebar .widget-liturgical-callout {
+    display: none;
+  }
+
+  /* En móvil los filtros se muestran arriba de la grilla, no antes de todo */
+  .catalogo-layout-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .catalogo-content-area {
+    display: contents;
+  }
+
+  .mobile-cat-chips {
+    order: -2;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .mobile-cat-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .catalogo-toolbar {
+    order: -1;
+  }
+
+  .catalogo-sidebar.is-open {
+    order: 0;
+  }
+
+  .sober-products-grid,
+  .no-products-box {
+    order: 1;
+  }
+
+  .filters-toggle-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .catalogo-layout-grid > *,
+  .catalogo-toolbar,
+  .mobile-cat-chips {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .catalogo-toolbar {
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .toolbar-controls {
+    width: 100%;
+  }
+
+  .control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .sober-select {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border-radius: var(--radius-pill);
+  }
+}
+
+@media (max-width: 640px) {
+  .catalog-hero {
+    background:
+      linear-gradient(180deg, rgba(7, 21, 36, 0.82) 0%, rgba(7, 21, 36, 0.92) 100%),
+      url('/hero-candles.jpg') center / cover no-repeat;
+  }
+
+  .catalog-hero-inner {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .catalog-hero-text {
+    font-size: 0.95rem;
+  }
+
+  .catalog-hero-actions {
+    width: 100%;
+  }
+
+  .catalog-hero-btn {
+    flex: 1 1 100%;
+    justify-content: center;
   }
 }

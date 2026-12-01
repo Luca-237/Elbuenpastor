@@ -91,8 +91,10 @@ export default function AdminPedidosTab({
 
   // Generador de enlace WhatsApp para el cliente
   const getWhatsAppLink = (pedido) => {
-    const rawTel = pedido.clienteTelefono || pedido.cliente?.telefono || '5491140008800';
+    // Sin teléfono del cliente no hay enlace (antes caía al número del propio taller)
+    const rawTel = pedido.clienteTelefono || pedido.cliente?.telefono || '';
     const cleanTel = rawTel.replace(/\D/g, '');
+    if (cleanTel.length < 8) return null;
     const estadoObj = ESTADOS_MAP[normalizarEstado(pedido.estado)] || { label: pedido.estado };
 
     const itemsResumen = (pedido.items || [])
@@ -383,16 +385,18 @@ Quedamos a su entera disposición ante cualquier consulta para la celebración s
                   </div>
 
                   <div className="pedido-actions-right">
-                    <a
-                      href={getWhatsAppLink(pedido)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-whatsapp-order"
-                      title="Contactar al cliente con el desglose del pedido"
-                    >
-                      <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>chat</span>
-                      WhatsApp Cliente
-                    </a>
+                    {getWhatsAppLink(pedido) && (
+                      <a
+                        href={getWhatsAppLink(pedido)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-whatsapp-order"
+                        title="Contactar al cliente con el desglose del pedido"
+                      >
+                        <span className="material-symbols-rounded" style={{ fontSize: '18px' }}>chat</span>
+                        WhatsApp Cliente
+                      </a>
+                    )}
 
                     <button
                       type="button"

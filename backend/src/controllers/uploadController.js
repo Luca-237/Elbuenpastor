@@ -32,7 +32,7 @@ const uploadImageToCloudinary = async (req, res) => {
     if (req.body.imageBase64) {
       const result = await cloudinary.uploader.upload(req.body.imageBase64, {
         folder: 'elbuenpastor/productos',
-        resource_type: 'auto',
+        resource_type: 'image',
       });
 
       return res.status(200).json({

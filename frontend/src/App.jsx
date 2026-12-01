@@ -10,19 +10,20 @@ import SidebarCart from './components/SidebarCart';
 import Footer from './components/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import { INITIAL_CATEGORIES, INITIAL_PRODUCTOS, formatMedidaDimension } from './data/catalogoData';
+import { hasAdminSession, clearAdminSession, SESSION_EXPIRED_EVENT } from './utils/api';
 import './App.css';
 
 const STORAGE_KEY_CATEGORIES = 'elbuenpastor_categories_v5';
 const STORAGE_KEY_PRODUCTOS = 'elbuenpastor_productos_v5';
+const STORAGE_KEY_CART = 'elbuenpastor_pedido_v1';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState(() => {
     return window.location.hash === '#admin' ? 'admin' : 'productos';
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    return sessionStorage.getItem('elbuenpastor_admin_auth') === 'true';
-  });
+  // La sesión de admin depende de un token firmado por el backend (no de un flag editable)
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => hasAdminSession());
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   // Categorías maestras (Velas Litúrgicas, Velones, Cirios) con medidas estandarizadas
@@ -53,42 +54,27 @@ export default function App() {
     return INITIAL_PRODUCTOS;
   });
 
-  // Carrito de compras
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 'prod-cirio-pascual-tam3',
-      cartItemId: 'prod-cirio-pascual-tam3',
-      sku: 'CIR-PAS-TRA-001-70x85',
-      modelo: 'Cirio Pascual Tradicional & Cruz Solemne',
-      tamano: 'Ø 70 mm × 85 cm',
-      precioUnitario: 22500,
-      cantidad: 1,
-      preciosPorVolumen: [
-        { min: 1, max: 4, precio: 22500 },
-        { min: 5, max: 19, precio: 19800 },
-        { min: 20, max: null, precio: 17500 },
-      ],
-      imagen: '/cirio-pascual.jpg',
-    },
-  ]);
+  // Carrito de compras (arranca vacío y se conserva entre visitas)
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_CART);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
 
-  // Bitácora de actividad litúrgica y superusuario
-  const [activityLog, setActivityLog] = useState([
-    {
-      id: 'act-1',
-      time: '14:15',
-      titulo: 'Inicio de navegación litúrgica',
-      detalle: 'Consulta del catálogo sagrado: Velas Litúrgicas, Velones y Cirios.',
-      type: 'info',
-    },
-    {
-      id: 'act-2',
-      time: '14:18',
-      titulo: 'Cirio Pascual añadido',
-      detalle: '1 unidad de Cirio Pascual de Abejas (Ø 70 mm × 85 cm) añadida al pedido.',
-      type: 'add',
-    },
-  ]);
+  // Bitácora de actividad de la sesión
+  const [activityLog, setActivityLog] = useState([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(cartItems));
+    } catch (e) {
+      console.error('Error guardando el pedido:', e);
+    }
+  }, [cartItems]);
 
   // Sincronizar en localStorage para persistencia
   useEffect(() => {
@@ -107,9 +93,20 @@ export default function App() {
     }
   }, [productos]);
 
+  // Si el servidor rechaza el token (vencido o inválido), se cierra la sesión
+  useEffect(() => {
+    const onExpired = () => {
+      setIsAdminAuthenticated(false);
+      setActiveSection((prev) => (prev === 'admin' ? 'productos' : prev));
+      setIsLoginModalOpen(true);
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
+
   // Scroll arriba al cambiar sección
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeSection]);
 
   // Registrar actividad
@@ -131,7 +128,6 @@ export default function App() {
   // Manejo de Autenticación de Administrador / Superusuario
   const handleAdminLoginSuccess = () => {
     setIsAdminAuthenticated(true);
-    sessionStorage.setItem('elbuenpastor_admin_auth', 'true');
     setIsLoginModalOpen(false);
     setActiveSection('admin');
     registrarActividad('Acceso Superusuario', 'Sesión iniciada desde el Header.', 'info');
@@ -139,7 +135,7 @@ export default function App() {
 
   const handleAdminLogout = () => {
     setIsAdminAuthenticated(false);
-    sessionStorage.removeItem('elbuenpastor_admin_auth');
+    clearAdminSession();
     if (activeSection === 'admin') {
       setActiveSection('productos');
     }
@@ -538,7 +534,6 @@ export default function App() {
         cartCount={totalItemsCount}
         onOpenCart={() => setIsCartOpen(true)}
         isAdminAuthenticated={isAdminAuthenticated}
-        onOpenLoginModal={() => setIsLoginModalOpen(true)}
         onAdminLogout={handleAdminLogout}
       />
 
@@ -603,11 +598,17 @@ export default function App() {
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
         activityLog={activityLog}
+        showActivity={isAdminAuthenticated}
         onFinalizarPedido={handleFinalizarPedido}
       />
 
       {/* Pie de página */}
-      <Footer onNavigate={setActiveSection} />
+      <Footer
+        onNavigate={setActiveSection}
+        onAdminAccess={() =>
+          isAdminAuthenticated ? setActiveSection('admin') : setIsLoginModalOpen(true)
+        }
+      />
 
       {/* Botón Flotante Litúrgico de WhatsApp */}
       <FloatingWhatsApp />

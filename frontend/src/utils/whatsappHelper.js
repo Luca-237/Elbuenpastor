@@ -4,10 +4,15 @@
  * cotizaciones por volumen y pedidos completos.
  */
 
+// ÚNICO lugar donde se definen los datos de contacto que se muestran en toda la web
+// (header, catálogo, contacto, footer, botón flotante y mensajes de WhatsApp).
+// PENDIENTE: confirmar número, correo e Instagram reales del taller antes de publicar.
 export const WHATSAPP_CONFIG = {
-  // Número oficial del taller en formato internacional E.164 (Argentina: +54 9 11 4000-8800)
+  // Número oficial del taller en formato internacional E.164, sin "+"
   PHONE_NUMBER: '5491140008800',
   DISPLAY_PHONE: '+54 9 11 4000-8800',
+  EMAIL: 'taller@elbuenpastor.com.ar',
+  INSTAGRAM: 'velasbuenpastor',
   TALLER_NAME: 'El Buen Pastor — Velas & Artículos Litúrgicos',
 };
 

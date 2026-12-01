@@ -7,12 +7,14 @@ const {
   updatePedidoEstado,
   deletePedido,
 } = require('../controllers/pedidoController');
+const { requireAdmin } = require('../middleware/auth');
 
-// Rutas de pedidos
-router.get('/', getPedidos);
-router.get('/:id', getPedidoById);
+// Crear un pedido es público (lo hace el cliente desde la web).
+// Listar, ver, cambiar estado y borrar es solo para el administrador.
+router.get('/', requireAdmin, getPedidos);
+router.get('/:id', requireAdmin, getPedidoById);
 router.post('/', createPedido);
-router.patch('/:id/estado', updatePedidoEstado);
-router.delete('/:id', deletePedido);
+router.patch('/:id/estado', requireAdmin, updatePedidoEstado);
+router.delete('/:id', requireAdmin, deletePedido);
 
 module.exports = router;

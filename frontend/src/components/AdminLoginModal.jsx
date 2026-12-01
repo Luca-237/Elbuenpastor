@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { loginAdmin } from '../utils/api';
 import './AdminLoginModal.css';
-
-const DEFAULT_DEV_PIN = '2026';
 
 export default function AdminLoginModal({ isOpen, onClose, onLoginSuccess }) {
   const [pinInput, setPinInput] = useState('');
@@ -36,53 +35,21 @@ export default function AdminLoginModal({ isOpen, onClose, onLoginSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const cleanPin = pinInput.trim();
-    if (!cleanPin) {
-      setErrorMsg('Por favor ingresa la clave o PIN de taller.');
+    const clave = pinInput;
+    if (!clave.trim()) {
+      setErrorMsg('Ingresá la clave del taller.');
       return;
     }
 
     setIsLoading(true);
     setErrorMsg('');
+    const result = await loginAdmin(clave);
+    setIsLoading(false);
 
-    try {
-      // Intentar validar primero contra el backend
-      const res = await fetch('http://localhost:5000/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: cleanPin }),
-      }).catch(() => null);
-
-      if (res && res.ok) {
-        const json = await res.json();
-        if (json.success) {
-          setIsLoading(false);
-          onLoginSuccess(json);
-          return;
-        }
-      }
-
-      // Fallback local en desarrollo si el server no está activo o responde error controlado
-      if (cleanPin === DEFAULT_DEV_PIN || cleanPin === 'admin' || cleanPin === 'admin2026') {
-        setIsLoading(false);
-        onLoginSuccess({
-          rol: 'superusuario',
-          nombre: 'Maestro Artesano / Administrador',
-        });
-        return;
-      }
-
-      setIsLoading(false);
-      setErrorMsg('Clave o PIN incorrecto. Verifica el valor ingresado.');
-    } catch (err) {
-      // Fallback local ante error inesperado
-      if (cleanPin === DEFAULT_DEV_PIN || cleanPin === 'admin') {
-        setIsLoading(false);
-        onLoginSuccess();
-        return;
-      }
-      setIsLoading(false);
-      setErrorMsg('Credencial inválida. PIN de desarrollo: 2026');
+    if (result.ok) {
+      onLoginSuccess();
+    } else {
+      setErrorMsg(result.message);
     }
   };
 
@@ -130,7 +97,7 @@ export default function AdminLoginModal({ isOpen, onClose, onLoginSuccess }) {
         <form onSubmit={handleSubmit} className="admin-modal-form">
           <div className="admin-modal-input-group">
             <label htmlFor="modal-admin-pin" className="admin-modal-label">
-              PIN o Clave Maestra:
+              Clave de administrador:
             </label>
             <div className="admin-modal-field-wrap">
               <span className="material-symbols-rounded field-leading-icon">key</span>
@@ -138,7 +105,7 @@ export default function AdminLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 ref={inputRef}
                 id="modal-admin-pin"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Ingresa PIN (ej: 2026)..."
+                placeholder="Clave del taller"
                 value={pinInput}
                 onChange={(e) => {
                   setPinInput(e.target.value);
@@ -198,12 +165,6 @@ export default function AdminLoginModal({ isOpen, onClose, onLoginSuccess }) {
                 </>
               )}
             </button>
-          </div>
-
-          {/* Nota de ayuda en desarrollo */}
-          <div className="admin-modal-dev-hint">
-            <span className="material-symbols-rounded hint-icon">lightbulb</span>
-            <span>PIN de desarrollo: <strong>2026</strong> o clave <strong>admin</strong></span>
           </div>
         </form>
       </div>

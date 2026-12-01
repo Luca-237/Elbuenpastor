@@ -83,7 +83,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
   };
 
   return (
-    <div className="modal-detalle-backdrop" onClick={onClose} aria-modal="true" role="dialog">
+    <div className="modal-detalle-backdrop" onClick={onClose} aria-modal="true" role="dialog" aria-label={producto.modelo}>
       <div className="modal-detalle-card animate-fade-in" onClick={(e) => e.stopPropagation()}>
         {/* Botón para cerrar */}
         <button className="modal-close-btn" onClick={onClose} aria-label="Cerrar detalle">
@@ -110,7 +110,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
                 alt={`${producto.modelo} - Ø ${tamanoSeleccionado.diametroMm} mm × ${tamanoSeleccionado.largoCm} cm`}
                 className="modal-product-image"
               />
-              {producto.destacado && <span className="modal-badge-destacado">Destacado Litúrgico</span>}
+              {producto.destacado && <span className="modal-badge-destacado">Destacado</span>}
               {esModoPorMedida && imagenMedidaActual && (
                 <span className="modal-badge-medida-foto" title="Fotografía calibrada para esta medida específica">
                   <span className="material-symbols-rounded">photo_camera</span>
@@ -126,7 +126,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
               </div>
               <div className="spec-chip">
                 <span className="material-symbols-rounded">flare</span>
-                <span>Calibre Canónico de Altar</span>
+                <span>Elaboración artesanal</span>
               </div>
               <div className="spec-chip">
                 <span className="material-symbols-rounded">straighten</span>
@@ -173,7 +173,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
               <div className="section-label-row">
                 <span className="section-title">
                   <span className="material-symbols-rounded">straighten</span>
-                  Seleccionar Medida (Diámetro × Largo):
+                  Elegí la medida (diámetro × largo):
                 </span>
                 <span className="selected-size-highlight">
                   {tamanoSeleccionado.dimensiones || `${tamanoSeleccionado.diametroMm} mm × ${tamanoSeleccionado.largoCm} cm`}
@@ -211,7 +211,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
               <div className="size-info-banner">
                 <span className="material-symbols-rounded">check_circle</span>
                 <span>
-                  <strong>Medida seleccionada: Ø {tamanoSeleccionado.diametroMm} mm × {tamanoSeleccionado.largoCm} cm</strong> · Proporción física calibrada para altares y candeleros.
+                  <strong>Medida seleccionada: Ø {tamanoSeleccionado.diametroMm} mm × {tamanoSeleccionado.largoCm} cm</strong> 
                 </span>
               </div>
             </div>
@@ -220,7 +220,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
             <div className="modal-section-group wholesale-box-group">
               <span className="section-title">
                 <span className="material-symbols-rounded">sell</span>
-                Precios e Incentivos por Volumen (Parroquias y Distribuidores):
+                Precio por cantidad (parroquias y revendedores):
               </span>
               <div className="wholesale-tiers-flex">
                 {preciosPorVolumenDinamicos.map((tramo, idx) => {
@@ -287,7 +287,7 @@ export default function ProductoDetalleModal({ producto, onClose, onAddToCart })
                 onClick={handleAddToCartClick}
               >
                 <span className="material-symbols-rounded">add_shopping_cart</span>
-                <span>Añadir al Pedido Litúrgico</span>
+                <span>Agregar al pedido</span>
               </button>
 
               {mensajeExito && (
